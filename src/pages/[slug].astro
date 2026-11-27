@@ -3,6 +3,7 @@
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import { getPosts, getAbout } from '../lib/content.js';
+import { REPLY_TO } from '../lib/site.js';
 export function getStaticPaths() {
   const posts = getPosts();
   // After the last line: the next piece, shown as a row, so finishing one leads to another without a label.
@@ -20,12 +21,15 @@ const { kind, post, shelf, posts, to, next } = Astro.props;
 {kind === 'redirect' && <html lang="en"><head><meta charset="utf-8" /><title>Moved</title><link rel="canonical" href={new URL(to, Astro.site)} /><meta name="robots" content="noindex" /><meta http-equiv="refresh" content={`0; url=${to}`} /></head><body><a href={to}>This page moved.</a></body></html>}
 {kind === 'essay' && <Base title={post.title} description={post.deck} type="article" image={post.banner}>
 {post.banner && <div class="essay-hero"><img src={post.banner} alt="" /></div>}
-<div class="essay-head"><h1>{post.title}</h1><p class="deck">{post.deck}</p>{post.formattedDate && <div class="byline meta"><time>{post.formattedDate}</time></div>}{post.gives && <a class="promise" href={post.gives.href} download={post.gives.file ? post.gives.name : undefined}><Icon name={post.gives.kind} size={18} /><span class="promise-text"><span class="promise-label">{post.gives.label}</span></span><span class="meta">{post.gives.meta}</span></a>}</div>
+<div class="essay-head"><h1>{post.title}</h1><p class="deck">{post.deck}</p>{post.gives && <a class="promise" href={post.gives.href} download={post.gives.file ? post.gives.name : undefined}><Icon name={post.gives.kind} size={18} /><span class="promise-text"><span class="promise-label">{post.gives.label}</span></span><span class="meta">{post.gives.meta}</span></a>}</div>
 <article class="body" set:html={post.html} />
+{/* The sign-off (Keith, 2026-11-26): his face, when and where it was written, and a way to write back. */}
+<div class="sign"><img class="sign-face" src="/avatar.webp" alt="" width="40" height="40" loading="lazy" /><span class="sign-when">{post.signoff}</span>{REPLY_TO && <a class="reply" href={`mailto:${REPLY_TO}?subject=${encodeURIComponent(post.title)}`} aria-label={`Write back to Keith about ${post.title}`}><Icon name="mail" size={18} /></a>}</div>
 {post.gives && <a class={`take take-${post.gives.kind}`} id="take" href={post.gives.href} download={post.gives.file ? post.gives.name : undefined} aria-label={`${post.gives.action}: ${post.gives.label} (${post.gives.meta})`}><span class="take-mark"><Icon name={post.gives.kind} size={24} /></span><span class="take-text"><span class="take-label">{post.gives.label}</span><span class="meta">{post.gives.meta}</span></span></a>}
 {next && <a class="next" href={`/${next.slug}/`}><span class="next-title">{next.title}</span><Icon name="arrow" size={18} /></a>}
 </Base>}
 {kind === 'shelf' && <Base title={shelf.label}>
 <section class="listing"><h1>{shelf.label}</h1>
-<div class="grid">{posts.map((p) => <a class="card" href={`/${p.slug}/`} style={`--c:${p.category.color}`}>{p.banner ? <div class="img"><img src={p.banner} alt="" /></div> : null}<i class="dot"></i><h3>{p.title}</h3><p>{p.deck}</p>{p.gives && <span class="card-gift"><Icon name={p.gives.kind} size={16} /><span class="lbl">{p.gives.label}</span></span>}</a>)}</div></section>
+{/* The archive by year (Keith, 2026-11-26): a body of work that builds over time; the red tile is the only mark on a row. */}
+<div class="years">{[...new Set(posts.map((p) => p.year))].map((year) => <section class="year"><h2 class="year-n">{year || ''}</h2><div class="rows">{posts.filter((p) => p.year === year).map((p) => <a class="card" href={`/${p.slug}/`}><h3>{p.title}</h3><p>{p.deck}</p>{p.gives && <span class="card-gift"><Icon name={p.gives.kind} size={16} /><span class="lbl">{p.gives.label}</span></span>}</a>)}</div></section>)}</div></section>
 </Base>}

@@ -32,7 +32,38 @@ function isAboutNote(post) { return path.basename(post.file, '.md').toLowerCase(
 // Old Quartz addresses: vault path with spaces as hyphens, case and apostrophes kept.
 export function quartzSlug(file) { return path.relative(root, file).replace(/\\/g, '/').replace(/\.md$/i, '').replace(/\s/g, '-').replace(/&/g, '-and-').replace(/%/g, '-percent').replace(/[?#]/g, ''); }
 function sourceKey(file) { return path.relative(root, file).replace(/\\/g, '/').replace(/\.md$/i, '').toLowerCase(); }
-function titleFor(data, file) { return String(data.title || path.basename(file, '.md')).replace(/\s+/g, ' ').trim(); }
+// One title case everywhere (Keith, 2026-11-26): sentence case, proper nouns kept.
+const PROPER = new Set(['God', 'Jesus', 'Christ', 'Lord', 'Sabbath', 'Spirit', 'Holy', 'I', "I'm", 'Cain', 'Abel', 'Eden', 'Israel', 'Egypt', 'Scripture', 'Bible']);
+function sentenceCase(title) {
+  const words = title.split(' ');
+  const titleCased = words.length > 1 && words.filter((w) => /^[a-z]/i.test(w)).every((w) => /^[A-Z]/.test(w) || w.length <= 3);
+  return words.map((w, i) => i === 0 ? w.charAt(0).toUpperCase() + w.slice(1) : titleCased && !PROPER.has(w.replace(/[^\w']/g, '')) ? w.toLowerCase() : w).join(' ');
+}
+function titleFor(data, file) { return smarten(sentenceCase(String(data.title || path.basename(file, '.md')).replace(/\s+/g, ' ').trim())); }
+// Typesetting a person would expect from print: curly quotes and apostrophes, real ellipses, en dashes in verse ranges.
+export function smarten(text, before = ' ') {
+  const open = (prev) => /[\s(\[\u2014\u2013-]/.test(prev);
+  let out = '';
+  let prev = before;
+  const t = text.replace(/\.\.\./g, '\u2026').replace(/(\d+:\d+)-(\d+)/g, '$1\u2013$2').replace(/([A-Z][a-z]+ \d+)-(\d+)\b/g, '$1\u2013$2');
+  for (const ch of t) {
+    if (ch === '"') out += open(prev) ? '\u201c' : '\u201d';
+    else if (ch === "'") out += open(prev) ? '\u2018' : '\u2019';
+    else out += ch;
+    prev = ch;
+  }
+  return out;
+}
+function smartenHtml(html) {
+  let skip = 0; let last = ' ';
+  return html.split(/(<[^>]+>)/).map((part) => {
+    if (part.startsWith('<')) { if (/^<(code|pre|script|style)\b/i.test(part)) skip++; else if (/^<\/(code|pre|script|style)>/i.test(part)) skip = Math.max(0, skip - 1); return part; }
+    if (skip || !part) return part;
+    const out = smarten(part.replace(/&quot;/g, '"').replace(/&#39;/g, "'"), last);
+    last = part.slice(-1) || last;
+    return out;
+  }).join('');
+}
 function formatDate(value) {
   if (!value) return '';
   let date;
@@ -40,7 +71,8 @@ function formatDate(value) {
     const [year, month, day] = value.split('-').map(Number);
     date = new Date(Date.UTC(year, month - 1, day, 12));
   } else {
-    date = value instanceof Date ? value : new Date(value);
+    // YAML dates arrive as UTC midnight; pin them to noon so Chicago time keeps the written day.
+    date = value instanceof Date ? new Date(Date.UTC(value.getUTCFullYear(), value.getUTCMonth(), value.getUTCDate(), 12)) : new Date(value);
   }
   if (Number.isNaN(date.getTime())) return String(value);
   return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'America/Chicago' }).format(date);
@@ -119,9 +151,13 @@ export function getPosts() {
     const legacy = quartzSlug(post.file);
     const gives = resolveGives(post);
     const formattedDate = formatDate(date);
+    // The sign-off: month and year, and where it was written when the note says (`place:`).
+    const d = date instanceof Date ? new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), 12)) : date ? new Date(/^\d{4}-\d{2}-\d{2}$/.test(String(date)) ? `${date}T12:00:00Z` : date) : null;
+    const signoff = d && !Number.isNaN(d.getTime()) ? [new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'America/Chicago' }).format(d), post.data.place ? String(post.data.place).trim() : ''].filter(Boolean).join(', ') : '';
+    const year = d && !Number.isNaN(d.getTime()) ? d.getUTCFullYear() : null;
     const { html, sources } = render(post.body, index, post.file, root);
     const plain = post.body.replace(/```[\s\S]*?```/g, '').replace(/[#>*_`\[\]]/g, ' ').replace(/\s+/g, ' ').trim();
-    return { ...post, legacy, gives, featured: post.data.featured === true, category, banner, date, formattedDate, html, sources, deck: post.data.description || post.data.subtitle || plain.slice(0, 160), words: plain ? plain.split(/\s+/).length : 0 };
+    return { ...post, legacy, gives, featured: post.data.featured === true, category, banner, date, formattedDate, signoff, year, html, sources, deck: smarten(String(post.data.description || post.data.subtitle || plain.slice(0, 160))), words: plain ? plain.split(/\s+/).length : 0 };
   }).sort((a, b) => String(b.date).localeCompare(String(a.date)) || a.title.localeCompare(b.title))
     .map((post, i, all) => ({ ...post, number: all.length - i }));
 }
@@ -171,7 +207,7 @@ function render(source, index, currentFile, contentRoot) {
   }
   const lastParagraph = html.lastIndexOf('</p>');
   if (lastParagraph !== -1) html = `${html.slice(0, lastParagraph)}<span class="end" role="img" aria-label="End"></span>${html.slice(lastParagraph)}`;
-  return { html, sources };
+  return { html: smartenHtml(html), sources };
 }
 export function getAbout() {
   const file = path.join(root, 'about.md');
