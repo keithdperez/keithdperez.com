@@ -16,7 +16,8 @@ goal is the gift. Shapes over text (Keith, 2026-11-26): no labels, kickers or in
 meaning (the gift is a filled red tile, the next piece is an arrow row). No pigment covers; lists are rows
 with a pigment square, except `/writing/`, grouped by year with no square (Keith, 2026-11-26). Titles are sentence
 case; text is typeset (curly quotes, en-dash verse ranges). An essay ends with a sign-off (face, month, optional
-`place:`) and an outlined envelope that writes back to `REPLY_TO`. The mark is Keith's face in a circle, not a wordmark. Desktop is one centered column. Dark follows the system with the vault's
+`place:`) and an outlined envelope that writes back to `REPLY_TO` (hello@keithdperez.com, set in the deploy workflow; the domain has no mail yet, so
+the Squarespace Domains forward must exist before go-live). The mark is Keith's face in a circle, not a wordmark. Desktop is one centered column. Dark follows the system with the vault's
 Rubric dark palette. The production build fails while no essay is live. Content: only vault notes marked for publishing.
 Everything below the go-live sections describes the old Quartz site.
 
