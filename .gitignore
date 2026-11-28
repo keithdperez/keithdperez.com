@@ -15,3 +15,4 @@ downloads.md
 dist
 .astro
 .vault/
+.preview/

@@ -16,8 +16,7 @@ goal is the gift. Shapes over text (Keith, 2026-11-26): no labels, kickers or in
 meaning (the gift is a filled red tile, the next piece is an arrow row). No pigment covers; lists are rows
 with a pigment square, except `/writing/`, grouped by year with no square (Keith, 2026-11-26). Titles are sentence
 case; text is typeset (curly quotes, en-dash verse ranges). An essay ends with a sign-off (face, month, optional
-`place:`) and an outlined envelope that writes back to `REPLY_TO` (hello@keithdperez.com, set in the deploy workflow; the domain has no mail yet, so
-the Squarespace Domains forward must exist before go-live). The mark is Keith's face in a circle, not a wordmark. Desktop is one centered column. Dark follows the system with the vault's
+`place:`) and an outlined envelope that writes back to `REPLY_TO` (hello@keithdperez.com, set in the deploy workflow; forwards via Squarespace Domains). The mark is Keith's face in a circle, not a wordmark. Desktop is one centered column. Dark follows the system with the vault's
 Rubric dark palette. The production build fails while no essay is live. Content: only vault notes marked for publishing.
 Everything below the go-live sections describes the old Quartz site.
 
@@ -34,7 +33,7 @@ The site is Keith's own blog: who he is and what is in his heart, plus a deliver
 Projects, ministry ops and tutorials stay off it. A gift is optional (`gives:` + `gives_link:`, a URL or a
 vault file served at `/downloads/<name>`); when present it leads, like the Ableton blog, and sometimes the
 writing is plenty. The site shows no category labels; `categories:` only marks a note as blog material.
-Shares use the banner or `public/og.png`. Phone first (Keith, 2026-11-26): it must look beautiful on a phone above all; check every change at 390px in WebKit, dark and light. Voice: vault `agent/docs/writing-voice.md`.
+Shares use the banner, else a generated card (`src/pages/og/`, Keith, 2026-11-27). Phone first (Keith, 2026-11-26): it must look beautiful on a phone above all; check every change at 390px in WebKit, dark and light. Voice: vault `agent/docs/writing-voice.md`.
 
 ## Go-live gate (Keith, 2026-11-22)
 
