@@ -1,1 +1,1 @@
-/Users/keithperez/ghq/github.com/keithdperez/keithdperez.com/CLAUDE.md
+CLAUDE.md
